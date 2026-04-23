@@ -1,0 +1,226 @@
+/**
+ * Theme variables follow the system appearance. Overrides via prefers-color-scheme.
+ * `[data-theme="dark"]` on <html> is set imperatively by App.tsx as a belt-and-suspenders
+ * for platforms where the media query doesn't fire reliably inside Electron.
+ */
+
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --border: #e2e5ea;
+  --text: #1f2330;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --err: #dc2626;
+  --badge-running-bg: #fef3c7;
+  --badge-running-fg: #92400e;
+  --badge-completed-bg: #dcfce7;
+  --badge-completed-fg: #166534;
+  --badge-failed-bg: #fee2e2;
+  --badge-failed-fg: #991b1b;
+  --error-bg: #fef2f2;
+  --error-border: #fecaca;
+  --row-hover: #fafbfc;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181d;
+    --panel: #1f2228;
+    --border: #2d313a;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --badge-running-bg: #422006;
+    --badge-running-fg: #fbbf24;
+    --badge-completed-bg: #052e16;
+    --badge-completed-fg: #4ade80;
+    --badge-failed-bg: #450a0a;
+    --badge-failed-fg: #f87171;
+    --error-bg: #2a1414;
+    --error-border: #5b1e1e;
+    --row-hover: #252932;
+  }
+}
+
+/* Imperative overrides from App.tsx. Last wins. */
+:root[data-theme="light"] {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --border: #e2e5ea;
+  --text: #1f2330;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --row-hover: #fafbfc;
+}
+:root[data-theme="dark"] {
+  --bg: #16181d;
+  --panel: #1f2228;
+  --border: #2d313a;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --accent: #60a5fa;
+  --row-hover: #252932;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/**
+ * Header doubles as a window drag region on macOS (hidden-inset titlebar).
+ * Anything interactive inside it must opt out with `no-drag`, or the OS
+ * intercepts clicks as window drags.
+ */
+.app header {
+  padding: 16px 24px;
+  /* Extra top padding on macOS so content clears the traffic lights. */
+  padding-top: 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.app header h1 { font-size: 18px; margin: 0; }
+.app header .tag { font-size: 12px; color: var(--muted); }
+.app header .spacer { flex: 1; }
+.app header .theme-toggle {
+  -webkit-app-region: no-drag;
+  font-size: 12px;
+  padding: 4px 10px;
+}
+
+.toolbar {
+  padding: 16px 24px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar .folder {
+  flex: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  cursor: pointer;
+  color: var(--text);
+  -webkit-app-region: no-drag;
+}
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button.primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+
+.status {
+  padding: 8px 24px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.status .badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.badge.running { background: var(--badge-running-bg); color: var(--badge-running-fg); }
+.badge.completed { background: var(--badge-completed-bg); color: var(--badge-completed-fg); }
+.badge.failed { background: var(--badge-failed-bg); color: var(--badge-failed-fg); }
+
+.results {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 24px;
+  background: var(--bg);
+}
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 40px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+th, td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+tr:hover td { background: var(--row-hover); }
+th {
+  background: var(--bg);
+  font-weight: 600;
+  color: var(--muted);
+  position: sticky;
+  top: 0;
+}
+td.path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+td.hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.error {
+  color: var(--err);
+  padding: 12px 24px;
+  background: var(--error-bg);
+  border-bottom: 1px solid var(--error-border);
+  font-size: 13px;
+}

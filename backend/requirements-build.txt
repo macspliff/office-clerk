@@ -1,0 +1,5 @@
+# Build-time dependencies only. Install with:
+#   pip install -r requirements-build.txt
+# Keep these out of requirements.txt so the runtime bundle stays lean.
+
+pyinstaller==6.10.0

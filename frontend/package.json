@@ -1,0 +1,106 @@
+{
+  "name": "office-clerk-frontend",
+  "productName": "Office Clerk",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Office Clerk — Electron + React + TypeScript renderer.",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k -n vite,electron -c auto \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "dev:renderer": "vite",
+    "dev:electron": "wait-on tcp:5173 && tsc -p tsconfig.electron.json && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "build": "tsc -p tsconfig.json && vite build && tsc -p tsconfig.electron.json",
+    "build:backend": "node scripts/build-backend.mjs",
+    "start": "electron .",
+    "package:mac": "npm run build && npm run build:backend && electron-builder --mac",
+    "package:mac:arm64": "npm run build && npm run build:backend && electron-builder --mac --arm64",
+    "package:mac:dir": "npm run build && npm run build:backend && electron-builder --mac --dir",
+    "package:win": "npm run build && npm run build:backend && electron-builder --win --x64",
+    "package:win:dir": "npm run build && npm run build:backend && electron-builder --win --x64 --dir",
+    "package:win:portable": "npm run build && npm run build:backend && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^32.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.2",
+    "wait-on": "^8.0.0"
+  },
+  "build": {
+    "appId": "com.officeclerk.app",
+    "productName": "Office Clerk",
+    "copyright": "Copyright © 2026 Office Clerk",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/office-clerk-backend",
+        "to": "backend",
+        "filter": ["**/*"]
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ],
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "darkModeSupport": true,
+      "extendInfo": {
+        "NSDesktopFolderUsageDescription": "Office Clerk scans folders you choose, which may include Desktop.",
+        "NSDocumentsFolderUsageDescription": "Office Clerk scans folders you choose, which may include Documents.",
+        "NSDownloadsFolderUsageDescription": "Office Clerk scans folders you choose, which may include Downloads.",
+        "NSRemovableVolumesUsageDescription": "Office Clerk scans folders you choose, which may include external drives."
+      }
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "publisherName": "Office Clerk",
+      "signAndEditExecutable": false,
+      "signDlls": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Office Clerk",
+      "menuCategory": false,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "portable": {
+      "artifactName": "Office-Clerk-${version}-portable.exe"
+    },
+    "dmg": {
+      "writeUpdateInfo": false,
+      "sign": false
+    }
+  }
+}
