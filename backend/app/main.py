@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import HOST, PORT
 from .database import init_db
+from .routers import batch as batch_router
 from .routers import scan as scan_router
 
 
@@ -25,12 +26,11 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Office Clerk API",
         version="0.1.0",
-        description="File Intelligence & Consolidation Tool — local backend service.",
+        description="File Intelligence & Consolidation Tool - local backend service.",
     )
 
-    # The Electron renderer hits us over http://127.0.0.1:PORT. In dev, Vite serves
-    # the renderer on a different port so we need to allow those origins. This is
-    # safe because the server only listens on loopback.
+    # Electron renderer hits us over loopback. Dev vite serves from a different
+    # port so we allow all origins - safe because we only listen on 127.0.0.1.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -43,6 +43,9 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(scan_router.router)
+    app.include_router(batch_router.scan_extensions_router)
+    app.include_router(batch_router.batch_router)
+    app.include_router(batch_router.action_router)
     return app
 
 

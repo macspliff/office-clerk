@@ -112,9 +112,11 @@ def _make_file_row(scan_id: str, path: Path) -> File | None:
         return None
 
     mime, _ = mimetypes.guess_type(path.name)
+    path_str = str(path)
     return File(
         scan_id=scan_id,
-        path=str(path),
+        path=path_str,
+        current_path=path_str,      # pristine files live at their original path
         name=path.name,
         extension=path.suffix.lower().lstrip("."),
         size=st.st_size,
